@@ -1,0 +1,52 @@
+{{/* Home page: compact header with photo, name, role, short bio, interests and links. */}}
+{{ $page := .wcPage }}
+{{ $block := .wcBlock }}
+{{ $author := $block.content.username | default "admin" }}
+{{ $person_page := site.GetPage (printf "/authors/%s" $author) }}
+{{ if not $person_page }}{{ errorf "home-header: no author page at /authors/%s" $author }}{{ end }}
+{{ $person := $person_page.Params }}
+{{ $avatar := ($person_page.Resources.ByType "image").GetMatch "*avatar*" }}
+
+<div class="hp-wrap hp-header">
+  {{ with $avatar }}
+    {{ $img := .Fill "360x360 Center" }}
+    <img class="hp-avatar" src="{{ $img.RelPermalink }}" alt="{{ $person_page.Title }}" width="180" height="180">
+  {{ end }}
+  <div class="hp-id">
+    <h1 class="hp-name">{{ $person_page.Title }}</h1>
+    <p class="hp-role">
+      {{- with $person.role }}<span class="hp-accent">{{ . }}</span>{{ end -}}
+      {{- range $person.organizations }} · {{ with .url }}<a href="{{ . }}" target="_blank" rel="noopener">{{ end }}{{ .name }}{{ if .url }}</a>{{ end }}{{ end -}}
+    </p>
+    {{ with ($block.content.text | emojify | $page.RenderString) | default $person_page.Content }}
+      <div class="hp-bio">{{ . }}</div>
+    {{ end }}
+    {{ with $person.interests }}
+      <ul class="hp-tags" aria-label="Research interests">
+        {{ range . }}<li>{{ . }}</li>{{ end }}
+      </ul>
+    {{ end }}
+    <div class="hp-actions">
+      {{ with $block.content.button }}
+        <a class="hp-button" href="{{ .url }}" target="_blank" rel="noopener">
+          {{ partial "functions/get_icon" (dict "name" "document-arrow-down" "attributes" "class=\"hp-button-icon\"") }}
+          {{ .text }}
+        </a>
+      {{ end }}
+      {{ range $person.profiles }}
+        {{ $link := .url | default .link }}
+        {{ $scheme := (urls.Parse $link).Scheme }}
+        {{ $target := "" }}
+        {{ if not $scheme }}
+          {{ $link = $link | relLangURL }}
+        {{ else if in (slice "http" "https") $scheme }}
+          {{ $target = "target=\"_blank\" rel=\"noopener\"" }}
+        {{ end }}
+        {{ $name := .label | default (path.Base .icon | humanize) }}
+        <a class="hp-icon" href="{{ $link | safeURL }}" {{ $target | safeHTMLAttr }} aria-label="{{ $name }}" title="{{ $name }}">
+          {{ partial "functions/get_icon" (dict "name" .icon "attributes" "class=\"hp-icon-svg\"") }}
+        </a>
+      {{ end }}
+    </div>
+  </div>
+</div>

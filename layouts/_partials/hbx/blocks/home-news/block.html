@@ -1,0 +1,14 @@
+{{/* Home page: short dated news list. Items come from the block's `content.items`. */}}
+{{ $page := .wcPage }}
+{{ $block := .wcBlock }}
+<div class="hp-wrap">
+  {{ with $block.content.title }}<h2 class="hp-title">{{ . | emojify | $page.RenderString }}</h2>{{ end }}
+  <ul class="hp-news">
+    {{ range $block.content.items }}
+      <li>
+        <span class="hp-news-date">{{ .date }}</span>
+        <span class="hp-news-text">{{ .text | emojify | $page.RenderString }}</span>
+      </li>
+    {{ end }}
+  </ul>
+</div>

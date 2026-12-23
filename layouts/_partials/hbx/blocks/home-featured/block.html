@@ -1,0 +1,28 @@
+{{/* Home page: cards for publications marked `featured: true`, newest first. */}}
+{{ $page := .wcPage }}
+{{ $block := .wcBlock }}
+{{ $folder := $block.content.folder | default "publications" }}
+{{ $items := where (where site.RegularPages "Section" $folder) "Params.featured" true }}
+<div class="hp-wrap">
+  {{ with $block.content.title }}<h2 class="hp-title">{{ . | emojify | $page.RenderString }}</h2>{{ end }}
+  {{ range $items.ByDate.Reverse }}
+    {{ $item := . }}
+    <article class="hp-card">
+      {{ with .Resources.GetMatch "featured*" }}
+        {{ $img := .Resize "1000x" }}
+        <a class="hp-card-figure" href="{{ $item.RelPermalink }}" tabindex="-1" aria-hidden="true">
+          <img src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ $item.Params.image.caption | default "" }}" loading="lazy">
+        </a>
+      {{ end }}
+      <div class="hp-card-body">
+        {{ with .Params.publication_short | default .Params.publication }}
+          <p class="hp-venue">{{ . | markdownify }}</p>
+        {{ end }}
+        <h3 class="hp-card-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+        <p class="hp-authors">{{ partial "page_metadata_authors" . }}</p>
+        {{ with .Params.summary }}<p class="hp-summary">{{ . | markdownify }}</p>{{ end }}
+        <div class="hp-links">{{ partial "page_links" (dict "page" . "is_list" 1) }}</div>
+      </div>
+    </article>
+  {{ end }}
+</div>

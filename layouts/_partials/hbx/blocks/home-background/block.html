@@ -1,0 +1,40 @@
+{{/* Home page: education and experience as two brief lists, read from the author profile. */}}
+{{ $page := .wcPage }}
+{{ $block := .wcBlock }}
+{{ $author := $block.content.username | default "admin" }}
+{{ $person_page := site.GetPage (printf "/authors/%s" $author) }}
+{{ $person := $person_page.Params }}
+{{ $present := $block.content.present | default "present" }}
+<div class="hp-wrap">
+  {{ with $block.content.title }}<h2 class="hp-title">{{ . | emojify | $page.RenderString }}</h2>{{ end }}
+  <div class="hp-two">
+    {{ with $person.education }}
+      <div>
+        <h3 class="hp-subtitle">{{ $block.content.headings.education | default "Education" }}</h3>
+        <ul class="hp-rows">
+          {{ range . }}
+            <li>
+              <span class="hp-row-main">{{ .area }}</span>
+              <span class="hp-row-sub">{{ .institution }}</span>
+              <span class="hp-row-date">{{ with .date_start }}{{ time.Format "2006" . }}{{ end }} to {{ with .date_end }}{{ time.Format "2006" . }}{{ else }}{{ $present }}{{ end }}</span>
+            </li>
+          {{ end }}
+        </ul>
+      </div>
+    {{ end }}
+    {{ with $person.work }}
+      <div>
+        <h3 class="hp-subtitle">{{ $block.content.headings.experience | default "Experience" }}</h3>
+        <ul class="hp-rows">
+          {{ range . }}
+            <li>
+              <span class="hp-row-main">{{ .position }}</span>
+              <span class="hp-row-sub">{{ with .company_url }}<a href="{{ . }}" target="_blank" rel="noopener">{{ end }}{{ .company_name }}{{ if .company_url }}</a>{{ end }}</span>
+              <span class="hp-row-date">{{ with .date_start }}{{ time.Format "Jan 2006" . }}{{ end }} to {{ with .date_end }}{{ time.Format "Jan 2006" . }}{{ else }}{{ $present }}{{ end }}</span>
+            </li>
+          {{ end }}
+        </ul>
+      </div>
+    {{ end }}
+  </div>
+</div>
